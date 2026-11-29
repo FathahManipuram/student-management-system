@@ -1,12 +1,10 @@
 import { AppError } from "../../../shared/AppError.js";
 import { IStudentRepository } from "../interfaces/IStudentRepository.js";
 import { CreateStudentDTO, Student, UpdateStudentDTO } from "../interfaces/student.interface.js";
-import { StudentSyncService } from "./student.sync.service.js";
 
 export class StudentService{
 	constructor(
-		private readonly studentRepository: IStudentRepository,
-		private readonly studentSyncService: StudentSyncService
+		private readonly studentRepository: IStudentRepository
 		){}
 
 	async createStudent(data:CreateStudentDTO): Promise<Student>{
@@ -39,15 +37,6 @@ export class StudentService{
 
 		const student = await this.studentRepository.create(data)
 
-		try {
-        await this.studentSyncService.syncStudent(student);
-      } catch (error) {
-        console.error(
-          "Student created in MySQL, but MongoDB sync failed:",
-          error,
-        );
-      }
-
 		return student
 	}
 
@@ -69,28 +58,10 @@ export class StudentService{
 		}
 
 		const student = await this.studentRepository.update(id, data);
-
-		if(student){
-			try{
-				await this.studentSyncService.syncStudent(student)
-			}catch(error){
-				console.error("Student updated in MySQL, but MongoDB sync failed:",error);
-			}
-		}
 		return student
 	}
 
 	async deleteStudent(id: number): Promise<boolean>{
-		const deleted= await this.studentRepository.delete(id)
-
-		if(deleted){
-			try{
-				 await this.studentSyncService.deleteSyncedStudent(id);
-			}catch(error){
-				console.error("Student deleted in MySQL, but MongoDB sync failed:", error)
-			}
-		}
-
-		return deleted
+		return this.studentRepository.delete(id)
 	}
 }
