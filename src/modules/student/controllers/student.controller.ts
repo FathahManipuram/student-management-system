@@ -50,7 +50,7 @@ export class StudentController {
 
       if (!student) {
         res.status(404).json({
-          success: true,
+          success: false,
           message: "Student not found",
         });
         return;
