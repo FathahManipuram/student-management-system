@@ -226,4 +226,4 @@ Abdul Fathah M T
 
 MERN Stack Developer
 
-GitHub: https://github.com/FathahManipuram
+GitHub: https://github.com/FathahManipuram/student-management-system
